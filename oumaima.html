@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trano - Billets de train au Maroc</title>
+
+    <style>
+        /* ================= PAGE ================= */
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f1f5;
+        }
+
+        /* ================= BANDEAU ================= */
+ 
+
+        /* ================= CARTE DE RECHERCHE ================= */
+        .carte {
+            position: relative;
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 22px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+            top: 10px;
+        }
+
+        .ligne {
+            display: flex;
+            gap: 14px;
+        }
+
+        .barre {
+            display: flex;
+            flex: 1;
+            gap: 3px;
+        }
+
+        .champ {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            height: 50px;
+            padding: 0 16px;
+            background-color: #eef0f5;
+            color: #1d1b34;
+        }
+        .large { flex: 1.3; }
+        .petit { flex: 0.8; }
+
+        .champ:first-child { border-radius: 8px 0 0 8px; }
+        .champ:last-child  { border-radius: 0 8px 8px 0; }
+        .champ:hover { background-color: #e2e6ef; }
+
+        .champ select,
+        .champ input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background-color: transparent;
+            font-size: 16px;
+            color: #1d1b34;
+            appearance: none;
+            cursor: pointer;
+        }
+        .champ select:focus,
+        .champ input:focus { outline: none; }
+
+        /* boutons date (aller / retour) */
+        .bouton-date {
+            text-align: left;
+        }
+        .bouton-date.grise {
+            color: #9aa0b5;
+        }
+
+        /* flèche ⇄ dans le champ de départ */
+        #btn-echange {
+            border: none;
+            background-color: transparent;
+            color: #4a86c5;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* icône de personne */
+        .icone {
+            position: relative;
+            width: 26px;
+            height: 26px;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        .icone::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 7px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #8a93ad;
+        }
+        .icone::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 2px;
+            width: 22px;
+            height: 11px;
+            border-radius: 11px 11px 4px 4px;
+            background-color: #8a93ad;
+        }
+
+        /* bouton Rechercher */
+        #btn-rechercher {
+            padding: 0 40px;
+            border: none;
+            border-radius: 8px;
+            background-color: #f96b6b;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition-property: background-color;
+            transition-duration: 0.3s;
+        }
+        #btn-rechercher:hover { background-color: #e04e4e; }
+
+        /* interrupteur */
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            color: #1d1b34;
+        }
+        .interrupteur {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            border-radius: 13px;
+            background-color: #b9bfd0;
+            cursor: pointer;
+            transition-property: background-color;
+            transition-duration: 0.3s;
+        }
+        .interrupteur::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            transition-property: left;
+            transition-duration: 0.3s;
+        }
+        .interrupteur.actif { background-color: #4a86c5; }
+        .interrupteur.actif::after { left: 25px; }
+
+        /* ================= CALENDRIER ================= */
+        #calendrier {
+            display: none;
+            position: absolute;
+            top: 84px;
+            left: 22px;
+            width: 780px;
+            padding: 20px 24px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            z-index: 20;
+        }
+
+        .deux-mois {
+            display: flex;
+            gap: 40px;
+        }
+        .mois { flex: 1; }
+
+        .entete {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #0f2a6b;
+        }
+        .fleche {
+            width: 30px;
+            text-align: center;
+            font-size: 26px;
+            color: #0f2a6b;
+            cursor: pointer;
+        }
+        .fleche.vide { cursor: default; }
+        .fleche.inactive { color: #b9bfd0; cursor: default; }
+
+        .mois table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        .mois th {
+            padding: 10px 0;
+            color: #7c86a8;
+            font-size: 13px;
+            border-bottom: 1px solid #e3e6ee;
+        }
+        .mois td { padding: 2px 0; }
+
+        .jour {
+            width: 46px;
+            height: 50px;
+            margin: 0 auto;
+            padding-top: 6px;
+            border-radius: 23px;
+            font-size: 17px;
+            color: #0f2a6b;
+        }
+        .prix-jour {
+            display: block;
+            font-size: 10px;
+            color: #8a93ad;
+        }
+        .weekend { font-weight: bold; }
+        .passe { color: #a9b0c8; }
+        .libre { cursor: pointer; }
+        .libre:hover { background-color: #eef0f5; }
+        .entre { background-color: #e9edf7; border-radius: 0; width: 100%; }
+        .choisi { background-color: #3f5288; color: white; }
+        .choisi .prix-jour { color: white; }
+
+        .pied {
+            margin-top: 10px;
+            text-align: right;
+        }
+        .lien {
+            color: #4a86c5;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* ================= RESULTATS ================= */
+        #resultats {
+            width: 92%;
+            max-width: 1200px;
+            margin: 0 auto 40px auto;
+        }
+        #resultats h2 {
+            color: #1d1b34;
+            font-size: 20px;
+            margin: 24px 0 12px 0;
+        }
+
+        .train {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            margin-bottom: 10px;
+            background-color: white;
+            border: 1px solid #dde1ea;
+            border-radius: 10px;
+            transition-property: background-color;
+            transition-duration: 0.3s;
+        }
+        .train:hover { background-color: #eef0f5; }
+
+        .horaires {
+            font-size: 22px;
+            color: #1d1b34;
+        }
+        .infos {
+            margin-top: 4px;
+            font-size: 14px;
+            color: #7c86a8;
+        }
+        .droite {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .prix {
+            font-size: 22px;
+            font-weight: bold;
+            color: #f96b6b;
+            text-align: right;
+        }
+        .prix small {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            color: #7c86a8;
+        }
+        .btn-choisir {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            background-color: #1d1b34;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition-property: background-color;
+            transition-duration: 0.3s;
+        }
+        .btn-choisir:hover { background-color: #4a86c5; }
+        .aucun {
+            padding: 16px;
+            color: #7c86a8;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media screen and (max-width: 800px) {
+            .ligne, .barre { flex-direction: column; }
+            .champ:first-child { border-radius: 8px 8px 0 0; }
+            .champ:last-child  { border-radius: 0 0 8px 8px; }
+            #btn-rechercher { height: 52px; }
+
+            .hero h1 { font-size: 30px; }
+
+            #calendrier {
+                width: calc(100% - 44px);
+                max-height: 70vh;
+                overflow: auto;
+            }
+            .deux-mois { flex-direction: column; gap: 20px; }
+
+            .train { flex-direction: column; text-align: center; gap: 12px; }
+            .droite { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <!-- ================= RECHERCHE ================= -->
+    <div class="carte" id="carte">
+        <div class="ligne">
+
+            <div class="barre">
+
+                <!-- 1 : Départ + flèche ⇄ -->
+                <div class="champ large">
+                    <select id="depart">
+                        <option value="Marrakech" selected>Marrakech, Maroc</option>
+                        <option value="Casablanca">Casablanca, Maroc</option>
+                        <option value="Rabat">Rabat, Maroc</option>
+                        <option value="Tanger">Tanger, Maroc</option>
+                        <option value="Fès">Fès, Maroc</option>
+                        <option value="Meknès">Meknès, Maroc</option>
+                    </select>
+                    <button type="button" id="btn-echange">&#8644;</button>
+                </div>
+
+                <!-- 2 : Arrivée -->
+                <div class="champ large">
+                    <select id="arrivee">
+                        <option value="Marrakech">Marrakech, Maroc</option>
+                        <option value="Casablanca" selected>Casablanca, Maroc</option>
+                        <option value="Rabat">Rabat, Maroc</option>
+                        <option value="Tanger">Tanger, Maroc</option>
+                        <option value="Fès">Fès, Maroc</option>
+                        <option value="Meknès">Meknès, Maroc</option>
+                    </select>
+                </div>
+
+                <!-- 3 : Date aller -->
+                <div class="champ petit">
+                    <input type="button" id="btn-aller" class="bouton-date" value="">
+                </div>
+
+                <!-- 4 : Date retour -->
+                <div class="champ petit">
+                    <input type="button" id="btn-retour" class="bouton-date grise" value="+ Ajouter retour">
+                </div>
+
+                <!-- 5 : Voyageurs + classe -->
+                <div class="champ large">
+                    <span class="icone"></span>
+                    <select id="voyageurs">
+                        <option value="1">1 voyageur</option>
+                        <option value="2">2 voyageurs</option>
+                        <option value="3">3 voyageurs</option>
+                        <option value="4">4 voyageurs</option>
+                    </select>
+                    <select id="classe">
+                        <option value="2">2ème classe</option>
+                        <option value="1">1ère classe</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <input type="button" id="btn-rechercher" value="Rechercher">
+        </div>
+
+        <div class="option">
+            <div class="interrupteur actif" id="interrupteur"></div>
+            <span>Trouver un hébergement</span>
+        </div>
+
+        <!-- Le calendrier est dessiné par JavaScript -->
+        <div id="calendrier"></div>
+    </div>
+
+    <!-- Les trains sont écrits ici par JavaScript -->
+    <div id="resultats"></div>
+
+    <script>
+        /* =====================================================
+           ETAPE 1 : LES DONNEES
+           ===================================================== */
+
+        // Noms pour l'affichage
+        var moisNoms   = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+                          "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+        var moisCourts = ["janv.", "févr.", "mars", "avr.", "mai", "juin",
+                          "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+        var joursCourts  = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+        var joursEntetes = ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"];
+
+        // Les lignes : durée en minutes et prix de base (2ème classe, en MAD)
+        // ATTENTION : valeurs d'exemple, pas les vrais horaires ni tarifs ONCF
+        var routes = [
+            { a: "Marrakech",  b: "Casablanca", duree: 190, prix: 95  },
+            { a: "Marrakech",  b: "Rabat",      duree: 260, prix: 125 },
+            { a: "Marrakech",  b: "Tanger",     duree: 400, prix: 240 },
+            { a: "Marrakech",  b: "Fès",        duree: 420, prix: 215 },
+            { a: "Marrakech",  b: "Meknès",     duree: 380, prix: 195 },
+            { a: "Casablanca", b: "Rabat",      duree: 60,  prix: 45  },
+            { a: "Casablanca", b: "Tanger",     duree: 130, prix: 150 },
+            { a: "Casablanca", b: "Fès",        duree: 235, prix: 130 },
+            { a: "Casablanca", b: "Meknès",     duree: 200, prix: 110 },
+            { a: "Rabat",      b: "Tanger",     duree: 80,  prix: 100 },
+            { a: "Rabat",      b: "Fès",        duree: 150, prix: 85  },
+            { a: "Rabat",      b: "Meknès",     duree: 120, prix: 70  },
+            { a: "Tanger",     b: "Fès",        duree: 210, prix: 120 },
+            { a: "Tanger",     b: "Meknès",     duree: 180, prix: 110 },
+            { a: "Fès",        b: "Meknès",     duree: 40,  prix: 25  }
+        ];
+        
+
+        // 3 trains par direction : mêmes heures de départ pour tous les trajets
+        var departs    = ["06:30", "12:30", "18:30"];
+        var typesTrain = ["Train rapide", "Train direct", "Train rapide"];
+        var coeffPrix  = [1, 1.1, 1];
+
+        /* =====================================================
+           ETAPE 2 : ELEMENTS DE LA PAGE
+           ===================================================== */
+        var carte         = document.getElementById("carte");
+        var champDepart   = document.getElementById("depart");
+        var champArrivee  = document.getElementById("arrivee");
+        var btnAller      = document.getElementById("btn-aller");
+        var btnRetour     = document.getElementById("btn-retour");
+        var btnEchange    = document.getElementById("btn-echange");
+        var btnRecherche  = document.getElementById("btn-rechercher");
+        var selVoyageurs  = document.getElementById("voyageurs");
+        var selClasse     = document.getElementById("classe");
+        var interrupteur  = document.getElementById("interrupteur");
+        var calendrier    = document.getElementById("calendrier");
+        var zoneResultats = document.getElementById("resultats");
+
+        /* =====================================================
+           ETAPE 3 : VARIABLES D'ETAT
+           ===================================================== */
+        var maintenant = new Date();
+        var aujourdhuiTxt = versTexte(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+
+        // Date d'aller par défaut : demain
+        var demain = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + 1);
+        var dateAller = versTexte(demain.getFullYear(), demain.getMonth(), demain.getDate());
+        var dateRetour = "";
+
+        var modeCalendrier = "aller";      // "aller" ou "retour"
+        var moisAffiche = maintenant.getMonth();
+        var anneeAffichee = maintenant.getFullYear();
+
+        var hebergement = true;
+        var resultatsTrains = [[], []];    // [0] = aller, [1] = retour
+
+        /* =====================================================
+           ETAPE 4 : FONCTIONS UTILITAIRES
+           ===================================================== */
+
+        // 5 -> "05"
+        function deuxChiffres(n) {
+            return (n < 10) ? "0" + n : "" + n;
+        }
+
+        // (2026, 11, 9) -> "2026-12-09"   (le mois commence à 0)
+        function versTexte(annee, mois, jour) {
+            return annee + "-" + deuxChiffres(mois + 1) + "-" + deuxChiffres(jour);
+        }
+
+        // "2026-12-09" -> "mer. 09 déc."
+        function versAffichage(txt) {
+            var p = txt.split("-");
+            var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+            return joursCourts[d.getDay()] + " " + p[2] + " " + moisCourts[parseInt(p[1], 10) - 1];
+        }
+
+        // Retrouve la ligne entre deux villes (dans les deux sens)
+        function trouverRoute(a, b) {
+            for (var i = 0; i < routes.length; i++) {
+                if ((routes[i].a == a && routes[i].b == b) || (routes[i].a == b && routes[i].b == a)) {
+                    return routes[i];
+                }
+            }
+            return null;
+        }
+
+        // 190 -> "3h10"
+        function formaterDuree(duree) {
+            return Math.floor(duree / 60) + "h" + deuxChiffres(duree % 60);
+        }
+
+        // "18:30" + 400 min -> "01:10 (+1)"
+        function calculerArrivee(heure, duree) {
+            var p = heure.split(":");
+            var minutes = parseInt(p[0], 10) * 60 + parseInt(p[1], 10) + duree;
+            var suffixe = "";
+            if (minutes >= 1440) {
+                minutes = minutes - 1440;
+                suffixe = " (+1)";
+            }
+            return deuxChiffres(Math.floor(minutes / 60)) + ":" + deuxChiffres(minutes % 60) + suffixe;
+        }
+
+        /* =====================================================
+           ETAPE 5 : BOUTONS ECHANGE ET INTERRUPTEUR
+           ===================================================== */
+        function echanger() {
+            var temp = champDepart.value;
+            champDepart.value = champArrivee.value;
+            champArrivee.value = temp;
+            majCalendrier();
+        }
+
+        function basculer() {
+            hebergement = !hebergement;
+            if (hebergement) {
+                interrupteur.className = "interrupteur actif";
+            } else {
+                interrupteur.className = "interrupteur";
+            }
+        }
+
+        /* =====================================================
+           ETAPE 6 : LE CALENDRIER
+           ===================================================== */
+
+        // Dessine UN mois (position : "gauche" ou "droite")
+        function dessinerMois(annee, mois, position) {
+            var premier = new Date(annee, mois, 1).getDay();      // 0 = dimanche
+            var decalage = (premier + 6) % 7;                     // on commence par lundi
+            var nbJours = new Date(annee, mois + 1, 0).getDate();
+            var route = trouverRoute(champDepart.value, champArrivee.value);
+            var minimum = (modeCalendrier == "retour") ? dateAller : aujourdhuiTxt;
+
+            // en-tête : < Décembre 2026
+            var html = "<div class='mois'><div class='entete'>";
+            if (position == "gauche") {
+                if (annee == maintenant.getFullYear() && mois == maintenant.getMonth()) {
+                    html += "<span class='fleche inactive'>&lt;</span>";
+                } else {
+                    html += "<span class='fleche' onclick='moisPrecedent()'>&lt;</span>";
+                }
+            } else {
+                html += "<span class='fleche vide'></span>";
+            }
+            html += "<b>" + moisNoms[mois] + " " + annee + "</b>";
+            if (position == "droite") {
+                html += "<span class='fleche' onclick='moisSuivant()'>&gt;</span>";
+            } else {
+                html += "<span class='fleche vide'></span>";
+            }
+            html += "</div>";
+
+            // ligne LUN MAR MER ...
+            html += "<table><tr>";
+            for (var i = 0; i < 7; i++) {
+                if (i >= 5) {
+                    html += "<th class='weekend'>" + joursEntetes[i] + "</th>";
+                } else {
+                    html += "<th>" + joursEntetes[i] + "</th>";
+                }
+            }
+            html += "</tr><tr>";
+
+            // cases vides avant le 1er
+            for (var v = 0; v < decalage; v++) {
+                html += "<td></td>";
+            }
+
+            // les jours du mois
+            var colonne = decalage;
+            for (var j = 1; j <= nbJours; j++) {
+                if (colonne == 7) {
+                    html += "</tr><tr>";
+                    colonne = 0;
+                }
+
+                var dateTxt = versTexte(annee, mois, j);
+                var classe = "jour";
+                if (colonne >= 5) {
+                    classe += " weekend";
+                }
+
+                if (dateTxt < minimum) {
+                    // jour passé : grisé, pas de prix, pas cliquable
+                    html += "<td><div class='" + classe + " passe'>" + j + "</div></td>";
+                } else {
+                    if (dateTxt == dateAller || dateTxt == dateRetour) {
+                        classe += " choisi";
+                    } else if (dateRetour != "" && dateTxt > dateAller && dateTxt < dateRetour) {
+                        classe += " entre";
+                    }
+                    var prix = "";
+                    if (route != null) {
+                        prix = "<span class='prix-jour'>" + route.prix + " MAD</span>";
+                    }
+                    html += "<td><div class='" + classe + " libre' onclick='choisir(" + annee + "," + mois + "," + j + ")'>" + j + prix + "</div></td>";
+                }
+                colonne++;
+            }
+
+            html += "</tr></table></div>";
+            return html;
+        }
+
+        // Dessine les deux mois côte à côte
+        function dessinerCalendrier() {
+            var mois2 = moisAffiche + 1;
+            var annee2 = anneeAffichee;
+            if (mois2 > 11) {
+                mois2 = 0;
+                annee2++;
+            }
+
+            var html = "<div class='deux-mois'>";
+            html += dessinerMois(anneeAffichee, moisAffiche, "gauche");
+            html += dessinerMois(annee2, mois2, "droite");
+            html += "</div>";
+
+            if (modeCalendrier == "retour" && dateRetour != "") {
+                html += "<div class='pied'><span class='lien' onclick='supprimerRetour()'>Supprimer le retour</span></div>";
+            }
+            calendrier.innerHTML = html;
+        }
+
+        function majCalendrier() {
+            if (calendrier.style.display == "block") {
+                dessinerCalendrier();
+            }
+        }
+
+        function moisPrecedent() {
+            if (anneeAffichee == maintenant.getFullYear() && moisAffiche == maintenant.getMonth()) {
+                return;
+            }
+            moisAffiche--;
+            if (moisAffiche < 0) {
+                moisAffiche = 11;
+                anneeAffichee--;
+            }
+            dessinerCalendrier();
+        }
+
+        function moisSuivant() {
+            moisAffiche++;
+            if (moisAffiche > 11) {
+                moisAffiche = 0;
+                anneeAffichee++;
+            }
+            dessinerCalendrier();
+        }
+
+        function ouvrirCalendrier(mode) {
+            // 2e clic sur le même bouton : on ferme
+            if (calendrier.style.display == "block" && modeCalendrier == mode) {
+                fermerCalendrier();
+                return;
+            }
+            modeCalendrier = mode;
+
+            // on affiche le mois de la date concernée
+            var ref = dateAller;
+            if (mode == "retour" && dateRetour != "") {
+                ref = dateRetour;
+            }
+            var p = ref.split("-");
+            anneeAffichee = parseInt(p[0], 10);
+            moisAffiche = parseInt(p[1], 10) - 1;
+
+            dessinerCalendrier();
+            calendrier.style.display = "block";
+        }
+
+        function fermerCalendrier() {
+            calendrier.style.display = "none";
+        }
+
+        function supprimerRetour() {
+            dateRetour = "";
+            btnRetour.value = "+ Ajouter retour";
+            btnRetour.className = "bouton-date grise";
+            fermerCalendrier();
+        }
+
+        // Clic sur un jour
+        function choisir(annee, mois, j) {
+            var txt = versTexte(annee, mois, j);
+
+            if (modeCalendrier == "aller") {
+                dateAller = txt;
+                btnAller.value = versAffichage(txt);
+                // si le retour est avant le nouvel aller : on l'enlève
+                if (dateRetour != "" && dateRetour < dateAller) {
+                    supprimerRetour();
+                }
+            } else {
+                dateRetour = txt;
+                btnRetour.value = versAffichage(txt);
+                btnRetour.className = "bouton-date";
+            }
+            fermerCalendrier();
+        }
+
+        /* =====================================================
+           ETAPE 7 : LES TRAINS
+           ===================================================== */
+
+        // Retourne les 3 trains d'un trajet pour une date
+        function trainsDuTrajet(dep, arr, date) {
+            var liste = [];
+            var route = trouverRoute(dep, arr);
+            if (route == null) {
+                return liste;
+            }
+            var heureActuelle = deuxChiffres(maintenant.getHours()) + ":" + deuxChiffres(maintenant.getMinutes());
+
+            for (var i = 0; i < departs.length; i++) {
+                // si c'est aujourd'hui : on saute les trains déjà partis
+                if (date == aujourdhuiTxt && departs[i] < heureActuelle) {
+                    continue;
+                }
+                var p2 = Math.round(route.prix * coeffPrix[i]);
+                liste.push({
+                    dep: dep,
+                    arr: arr,
+                    date: date,
+                    heureDep: departs[i],
+                    heureArr: calculerArrivee(departs[i], route.duree),
+                    type: typesTrain[i],
+                    duree: formaterDuree(route.duree),
+                    prix2: p2,
+                    prix1: Math.round(p2 * 1.5)
+                });
+            }
+            return liste;
+        }
+
+        // Construit le HTML d'une direction (sens : 0 = aller, 1 = retour)
+        function afficherTrains(dep, arr, date, sens) {
+            var nb = parseInt(selVoyageurs.value, 10);
+            var classe = selClasse.value;
+            var liste = trainsDuTrajet(dep, arr, date);
+            resultatsTrains[sens] = liste;
+
+            var titre = (sens == 0) ? "Aller" : "Retour";
+            var html = "<h2>" + titre + " : " + dep + " &rarr; " + arr + " · " + versAffichage(date) + "</h2>";
+
+            if (liste.length == 0) {
+                html += "<p class='aucun'>Plus de train ce jour-là. Choisissez une autre date.</p>";
+            }
+
+            for (var i = 0; i < liste.length; i++) {
+                var t = liste[i];
+                var prix = ((classe == "1") ? t.prix1 : t.prix2) * nb;
+                var nomClasse = (classe == "1") ? "1ère classe" : "2ème classe";
+
+                html += "<div class='train'>";
+                html += "  <div>";
+                html += "    <div class='horaires'><b>" + t.heureDep + "</b> &rarr; <b>" + t.heureArr + "</b></div>";
+                html += "    <div class='infos'>" + t.type + " · " + t.duree + " · " + nomClasse + "</div>";
+                html += "  </div>";
+                html += "  <div class='droite'>";
+                html += "    <div class='prix'>" + prix + " MAD<small>" + nb + " voyageur(s)</small></div>";
+                html += "    <input type='button' class='btn-choisir' value='Choisir' onclick='reserver(" + sens + "," + i + ")'>";
+                html += "  </div>";
+                html += "</div>";
+            }
+            return html;
+        }
+
+        function reserver(sens, i) {
+            var t = resultatsTrains[sens][i];
+            alert("Train choisi : " + t.type + "\n" +
+                  t.dep + " vers " + t.arr + "\n" +
+                  versAffichage(t.date) + " à " + t.heureDep);
+        }
+
+        /* =====================================================
+           ETAPE 8 : LE BOUTON RECHERCHER
+           ===================================================== */
+        function rechercher() {
+            if (champDepart.value == champArrivee.value) {
+                alert("La ville de départ et d'arrivée doivent être différentes.");
+                return;
+            }
+
+            var html = afficherTrains(champDepart.value, champArrivee.value, dateAller, 0);
+
+            // si un retour est choisi : on affiche aussi les trains du retour
+            if (dateRetour != "") {
+                html += afficherTrains(champArrivee.value, champDepart.value, dateRetour, 1);
+            }
+
+            zoneResultats.innerHTML = html;
+            fermerCalendrier();
+        }
+
+        /* =====================================================
+           ETAPE 9 : BRANCHER LES EVENEMENTS
+           ===================================================== */
+        btnAller.value = versAffichage(dateAller);
+
+        btnEchange.addEventListener("click", echanger);
+        interrupteur.addEventListener("click", basculer);
+        btnRecherche.addEventListener("click", rechercher);
+
+        btnAller.addEventListener("click", function () {
+            ouvrirCalendrier("aller");
+        });
+        btnRetour.addEventListener("click", function () {
+            ouvrirCalendrier("retour");
+        });
+
+        champDepart.addEventListener("change", majCalendrier);
+        champArrivee.addEventListener("change", majCalendrier);
+
+        // un clic dans le calendrier ne doit pas le fermer
+        calendrier.addEventListener("click", function (e) {
+            e.stopPropagation();
+        });
+
+        // un clic en dehors de la carte ferme le calendrier
+        document.addEventListener("click", function (e) {
+            if (!carte.contains(e.target)) {
+                fermerCalendrier();
+            }
+        });
+    </script>
+</body>
+</html>

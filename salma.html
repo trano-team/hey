@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offres Trano</title>
+    <style>
+        :root {
+            --trano-bleu-fonce: #1d3b66;
+            --trano-bleu-vif: #2b6cb0;
+            --trano-vert: #48bb78;
+            --trano-corail: #f56565;
+            --trano-fond: #f4f6f9;
+        }
+
+        body {
+            background-color: var(--trano-fond);
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        @keyframes flottementDoux {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        @keyframes trajetContainer {
+            0% {
+                transform: scale(1.1) translate(0px, 0px);
+            }
+            50% {
+                transform: scale(1.18) translate(-18px, -6px);
+            }
+            100% {
+                transform: scale(1.1) translate(0px, 0px);
+            }
+        }
+
+        @keyframes trajetCarte1 {
+            0% {
+                transform: scale(1.08) translate(0px, 0px);
+            }
+            50% {
+                transform: scale(1.15) translate(-12px, -4px);
+            }
+            100% {
+                transform: scale(1.08) translate(0px, 0px);
+            }
+        }
+
+        .container {
+            position: relative;
+            overflow: hidden;
+            background-color: #dbeafe;
+            max-width: 1200px;
+            gap: 40px;
+            margin: 40px auto;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(29, 59, 102, 0.08);
+            padding: 3rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bg-live-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 48%;
+            opacity: 0.65;
+            z-index: 0;
+            pointer-events: none;
+            animation: trajetContainer 9s ease-in-out infinite;
+        }
+
+        .container::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(238, 244, 251, 0.80) 32%, rgba(219, 234, 254, 0.15) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(43, 108, 176, 0.14) 0%, transparent 70%);
+            top: -80px;
+            left: -60px;
+            animation: flottementDoux 6s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .text {
+            position: relative;
+            z-index: 2;
+        }
+
+        .text h3 {
+            max-width: 450px;
+            color: var(--trano-bleu-fonce);
+            font-size: 38px;
+            margin: 0 0 14px 1rem;
+            font-weight: 800;
+            text-shadow: 0 1px 12px rgba(255, 255, 255, 0.9);
+        }
+
+        .text p {
+            max-width: 440px;
+            color: #1e293b;
+            font-size: 17px;
+            line-height: 1.6;
+            margin: 0 0 0 1rem;
+            font-weight: 500;
+            text-shadow: 0 1px 10px rgba(255, 255, 255, 0.9);
+        }
+
+        .slider-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .slider {
+            position: relative;
+            width: 460px;
+            padding: 0 40px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+            margin: 0 auto;
+            overflow: hidden;
+            user-select: none;
+            cursor: grab;
+        }
+
+        .slider:active {
+            cursor: grabbing;
+        }
+
+        .slides {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+            width: 380px;
+            flex-shrink: 0;
+            gap: 16px;
+        }
+
+        .carte {
+            position: relative;
+            min-width: 100%;
+            min-height: 250px;
+            background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 24px;
+            padding: 26px 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(29, 59, 102, 0.12);
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .carte1 {
+            background: #ffffff;
+            text-align: center;
+        }
+
+        .bg-live-carte1 {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 45%;
+            opacity: 0.72;
+            z-index: 0;
+            pointer-events: none;
+            animation: trajetCarte1 7s ease-in-out infinite;
+        }
+
+        .carte1::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 20%, rgba(238, 244, 251, 0.15) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .carte1 h4,
+        .carte1 p,
+        .carte1 button,
+        .carte1 .chrono {
+            position: relative;
+            z-index: 2;
+        }
+
+        .carte2 {
+            background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0.0) 100%), url(carte2.png);
+            background-size: auto 100%;
+            background-position: right center;
+            align-items: flex-start;
+            text-align: left;
+            padding-right: 135px;
+        }
+
+        .carte3 {
+            background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 42%, rgba(255, 255, 255, 0.0) 100%), url(carte3.jfif);
+            background-size: contain;
+            background-position: right center;
+            align-items: flex-start;
+            text-align: left;
+            padding-right: 135px;
+        }
+
+        .carte4 {
+            background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.85) 42%, rgba(255, 255, 255, 0.0) 100%), url(carte4.png);
+            background-size: contain;
+            background-position: right center;
+            align-items: flex-start;
+            text-align: left;
+            padding-right: 135px;
+        }
+
+        .carte h4 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95);
+        }
+
+        .carte1 h4,
+        .carte2 h4 {
+            color: var(--trano-corail);
+        }
+
+        .carte3 h4,
+        .carte4 h4 {
+            color: var(--trano-bleu-fonce);
+        }
+
+        .carte p {
+            margin: 0 0 14px;
+            color: var(--trano-bleu-fonce);
+            font-size: 14px;
+            line-height: 1.45;
+            font-weight: 500;
+            text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95);
+        }
+
+        .carte button:not(.btn-info) {
+            background-color: transparent;
+            color: var(--trano-bleu-fonce);
+            border: 1.5px solid var(--trano-bleu-fonce);
+            border-radius: 10px;
+            padding: 10px 24px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 4px;
+            transition: all 0.25s ease;
+        }
+
+        .carte button:not(.btn-info):hover {
+            background-color: var(--trano-bleu-fonce);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(29, 59, 102, 0.25);
+        }
+
+        .carte .btn-info {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: transparent;
+            border: 1.5px solid var(--trano-bleu-fonce);
+            color: var(--trano-bleu-fonce);
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 3;
+        }
+
+        .carte .btn-info:hover {
+            background-color: var(--trano-bleu-fonce);
+            color: #ffffff;
+        }
+
+        .chrono {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .bloc-temps {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .bloc-temps span {
+            background-color: var(--trano-bleu-fonce);
+            border-radius: 8px;
+            padding: 5px 9px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #ffffff;
+            min-width: 22px;
+            text-align: center;
+        }
+
+        .bloc-temps small {
+            font-size: 11px;
+            color: var(--trano-bleu-fonce);
+            font-weight: 600;
+        }
+
+        .slider input[type="radio"] {
+            display: none;
+        }
+
+        .la {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .la label {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        #s1:checked ~ .slides { transform: translateX(0px); }
+        #s2:checked ~ .slides { transform: translateX(-396px); }
+        #s3:checked ~ .slides { transform: translateX(-792px); }
+        #s4:checked ~ .slides { transform: translateX(-1188px); }
+
+        #s1:checked ~ .la label[for="s1"],
+        #s2:checked ~ .la label[for="s2"],
+        #s3:checked ~ .la label[for="s3"],
+        #s4:checked ~ .la label[for="s4"] {
+            background-color: var(--trano-bleu-fonce);
+            transform: scale(1.25);
+        }
+
+        .fleche {
+            position: absolute;
+            top: 45%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            color: var(--trano-bleu-fonce);
+            box-shadow: 0 4px 12px rgba(29, 59, 102, 0.15);
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .fleche:hover {
+            background-color: var(--trano-bleu-fonce);
+            color: #ffffff;
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .prev { left: -20px; }
+        .next { right: -20px; }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-box {
+            position: relative;
+            background-color: #ffffff;
+            border-radius: 24px;
+            width: fit-content;
+            max-width: 92vw;
+            padding: 35px 30px;
+            text-align: center;
+            color: var(--trano-bleu-fonce);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            box-sizing: border-box;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 26px;
+            color: var(--trano-bleu-fonce);
+            cursor: pointer;
+        }
+
+        .modal-simple {
+            width: 390px;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .modal-img {
+            max-width: 220px;
+            height: auto;
+            display: block;
+            margin: 15px auto;
+            border-radius: 12px;
+        }
+
+        .modal-simple p,
+        .modal-left p {
+            font-size: 14px;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        .modal-simple a,
+        .modal-left a,
+        .legal-text a {
+            color: var(--trano-bleu-vif);
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .modal-split {
+            display: flex;
+            gap: 35px;
+            width: 760px;
+            max-width: 100%;
+            text-align: left;
+            align-items: center;
+        }
+
+        .modal-left {
+            flex: 1;
+            background-color: #f1f5f9;
+            padding: 25px;
+            border-radius: 16px;
+        }
+
+        .modal-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .tag-parrain {
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: var(--trano-bleu-vif);
+        }
+
+        .step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            background-color: #dbeafe;
+            color: var(--trano-bleu-fonce);
+            font-weight: bold;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .step p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        label.check-mail {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+
+        label.check-mail input[type="checkbox"] {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .btn-corail {
+            background-color: var(--trano-corail);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-corail:hover {
+            background-color: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(245, 101, 101, 0.35);
+        }
+
+        .btn-social {
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .btn-google {
+            background-color: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-google:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-apple {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-apple:hover {
+            background-color: #1e293b;
+        }
+
+        .legal-text {
+            font-size: 11px;
+            color: #64748b;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .btn-retour {
+            background: none;
+            border: none;
+            color: var(--trano-bleu-fonce);
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin-bottom: 12px;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        .input-auth {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            margin: 15px 0 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .compte-google {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .compte-google:hover {
+            background-color: #f8fafc;
+        }
+
+        .avatar-g {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--trano-bleu-vif);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <section class="container">
+        <img src="container.jfif" alt="" class="bg-live-container">
+        <section class="text">
+            <h3>Offres Trano</h3>
+            <p>Découvrez des offres Trano exclusives avec des prix avantageux sur vos billets de <strong>train au Maroc</strong>, sans bouger de chez vous !</p>
+        </section>
+
+        <div class="slider-wrapper">
+            <button type="button" class="fleche prev">&lsaquo;</button>
+
+            <section class="slider">
+                <input type="radio" name="slider" id="s1" checked>
+                <input type="radio" name="slider" id="s2">
+                <input type="radio" name="slider" id="s3">
+                <input type="radio" name="slider" id="s4">
+
+                <div class="slides">
+                    <article class="carte carte1">
+                        <img src="carte1.jpg" alt="" class="bg-live-carte1">
+                        <button type="button" class="btn-info" data-modal="info1">i</button>
+                        <h4>Offre Spéciale Voyage</h4>
+                        <p>J'économise 10 % immédiatement</p>
+                        <button type="button" data-modal="connecter">Mon offre</button>
+                        <div class="chrono">
+                            <div class="bloc-temps"><span>5</span><small>jours</small></div>
+                            <div class="bloc-temps"><span>18</span><small>heures</small></div>
+                            <div class="bloc-temps"><span>20</span><small>min</small></div>
+                            <div class="bloc-temps"><span>5</span><small>sec</small></div>
+                        </div>
+                    </article>
+
+                    <article class="carte carte2">
+                        <button type="button" class="btn-info" data-modal="info2">i</button>
+                        <h4>10 % de réduction</h4>
+                        <p>Sur votre prochain trajet en train</p>
+                        <button type="button" data-modal="connecter">Utiliser cette remise</button>
+                        <div class="chrono">
+                            <div class="bloc-temps"><span>31</span><small>jours</small></div>
+                            <div class="bloc-temps"><span>18</span><small>heures</small></div>
+                            <div class="bloc-temps"><span>30</span><small>min</small></div>
+                            <div class="bloc-temps"><span>10</span><small>sec</small></div>
+                        </div>
+                    </article>
+
+                    <article class="carte carte3">
+                        <h4>Vivez pleinement l'expérience Trano</h4>
+                        <p>Connectez-vous pour bénéficier des meilleurs tarifs et gérer vos billets en un clic.</p>
+                        <button type="button" data-modal="connecter">Se connecter</button>
+                    </article>
+
+                    <article class="carte carte4">
+                        <h4>Recommandez des amis et gagnez</h4>
+                        <p>Voyagez plus, dépensez moins : parrainez vos proches et gagnez jusqu'à 100 DH.</p>
+                        <button type="button" data-modal="parrainez">+ d'infos</button>
+                    </article>
+                </div>
+
+                <div class="la">
+                    <label for="s1"></label>
+                    <label for="s2"></label>
+                    <label for="s3"></label>
+                    <label for="s4"></label>
+                </div>
+            </section>
+
+            <button type="button" class="fleche next">&rsaquo;</button>
+        </div>
+    </section>
+
+    <div class="overlay" id="modalOverlay">
+        <div class="modal-box">
+            <button type="button" class="modal-close" id="btnClose">&times;</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const btnprev = document.querySelector('.prev');
+        const btnnext = document.querySelector('.next');
+        const radios = document.querySelectorAll('input[name="slider"]');
+        let index = 0;
+
+        function allerA(n) {
+            index = n;
+            radios[index].checked = true;
+            btnprev.style.display = index === 0 ? 'none' : 'flex';
+            btnnext.style.display = index === 3 ? 'none' : 'flex';
+        }
+
+        btnnext.onclick = () => allerA(index + 1);
+        btnprev.onclick = () => allerA(index - 1);
+        radios.forEach((r, i) => r.onchange = () => allerA(i));
+        allerA(0);
+
+        const overlay = document.getElementById('modalOverlay');
+        const modalContent = document.getElementById('modalContent');
+        const btnClose = document.getElementById('btnClose');
+        const boutonsModal = document.querySelectorAll('[data-modal]');
+
+        const contenue = {
+            info1: `
+                <div class="modal-simple">
+                    <h3>Profitez de 10 % de réduction</h3>
+                    <img src="imgredu.png" alt="Offre Trano" class="modal-img">
+                    <p>
+                        Réservez aujourd'hui et économisez sur vos trajets en train au Maroc. Offre valable jusqu'au 04/12/2026.<br>
+                        Réduction maximale de 80 DH.<br>
+                        <a href="#" onclick="event.preventDefault(); ouvrirModal('modalites');">Retrouvez ici les modalités et conditions</a>
+                    </p>
+                    <button type="button" class="btn-corail" onclick="ouvrirModal('connecter')">Utiliser le code</button>
+                </div>
+            `,
+            info2: `
+                <div class="modal-simple">
+                    <h3>Votre offre spéciale voyage</h3>
+                    <img src="pngredu.png" alt="Offre 2" class="modal-img">
+                    <p>
+                        Réservez dès maintenant et bénéficiez d'une réduction exclusive sur vos prochains trajets.<br>
+                        <a href="#" onclick="event.preventDefault(); ouvrirModal('modalites');">Retrouvez ici les modalités et conditions.</a>
+                    </p>
+                    <button type="button" class="btn-corail" onclick="ouvrirModal('connecter')">Utiliser le code</button>
+                </div>
+            `,
+            parrainez: `
+                <div class="modal-split">
+                    <div class="modal-left">
+                        <img src="seConnecter.jfif" alt="Parrainage Trano" class="modal-img">
+                        <span class="tag-parrain">PARRAINEZ UN AMI</span>
+                        <h3>100 DH pour votre ami, 100 DH pour vous</h3>
+                        <p>Valable sur toutes vos réservations de train au Maroc avec Trano.</p>
+                        <a href="#" onclick="event.preventDefault(); ouvrirModal('modalites');">Voir les modalités et conditions</a>
+                    </div>
+                    <div class="modal-right">
+                        <div class="step">
+                            <span class="step-num">1</span>
+                            <div>
+                                <strong>Invitez vos amis</strong>
+                                <p>Partagez votre lien unique avec vos proches.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <span class="step-num">2</span>
+                            <div>
+                                <strong>Chaque personne parrainée reçoit 100 DH</strong>
+                                <p>Lorsqu'un de vos proches s'inscrit, il bénéficie d'une réduction sur sa première réservation*.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <span class="step-num">3</span>
+                            <div>
+                                <strong>Vous gagnez 100 DH</strong>
+                                <p>Dès que votre proche effectue son premier voyage, vous recevez un crédit sur votre compte.<br><small>* Panier minimum de 250 DH</small></p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-corail" onclick="ouvrirModal('connecter')">Continuer</button>
+                    </div>
+                </div>
+            `,
+            connecter: `
+                <div class="modal-split">
+                    <div class="modal-left">
+                        <img src="seConnecter.jfif" alt="Expérience Trano" class="modal-img">
+                        <h3>Vivez pleinement l'expérience Trano</h3>
+                        <p>Profitez de réservations rapides, de vos billets numériques et de réductions grâce à notre programme de parrainage.</p>
+                    </div>
+                    <div class="modal-right">
+                        <label class="check-mail">
+                            <input type="checkbox">
+                            <span>Envoyez-moi mes rappels de voyage, offres spéciales et mises à jour Trano par e-mail.</span>
+                        </label>
+                        <button type="button" class="btn-social btn-google" onclick="ouvrirModal('google')">S'identifier avec Google</button>
+                        <button type="button" class="btn-social btn-apple" onclick="ouvrirModal('apple')">Continuer avec Apple</button>
+                        <button type="button" class="btn-corail" onclick="ouvrirModal('email')">Continuer avec une adresse e-mail</button>
+                        <p class="legal-text">
+                            En créant votre compte, vous acceptez nos <a href="#" onclick="event.preventDefault(); ouvrirModal('conditions');">conditions d'utilisation</a> et notre <a href="#" onclick="event.preventDefault(); ouvrirModal('confidentialite');">politique de confidentialité</a>.
+                        </p>
+                    </div>
+                </div>
+            `,
+            email: `
+                <div class="modal-simple">
+                    <button type="button" class="btn-retour" onclick="ouvrirModal('connecter')">&larr; Retour</button>
+                    <h3>Connexion par e-mail</h3>
+                    <p>Saisissez votre adresse e-mail pour activer votre offre Trano.</p>
+                    <form onsubmit="event.preventDefault(); ouvrirModal('succes');">
+                        <input type="email" class="input-auth" placeholder="exemple@email.com" required>
+                        <button type="submit" class="btn-corail">Continuer</button>
+                    </form>
+                </div>
+            `,
+            google: `
+                <div class="modal-simple">
+                    <button type="button" class="btn-retour" onclick="ouvrirModal('connecter')">&larr; Retour</button>
+                    <h3>Se connecter avec Google</h3>
+                    <p>Sélectionnez un compte pour accéder à <strong>Trano</strong></p>
+                    <div class="compte-google" onclick="ouvrirModal('succes')">
+                        <span class="avatar-g">S</span>
+                        <div>
+                            <strong>Compte Étudiant</strong><br>
+                            <small>etudiant@uca.ac.ma</small>
+                        </div>
+                    </div>
+                </div>
+            `,
+            apple: `
+                <div class="modal-simple">
+                    <button type="button" class="btn-retour" onclick="ouvrirModal('connecter')">&larr; Retour</button>
+                    <h3>Identifiant Apple</h3>
+                    <p>Utilisez votre compte Apple pour vous connecter à Trano.</p>
+                    <form onsubmit="event.preventDefault(); ouvrirModal('succes');">
+                        <input type="email" class="input-auth" placeholder="E-mail ou identifiant Apple" required>
+                        <button type="submit" class="btn-social btn-apple">Continuer</button>
+                    </form>
+                </div>
+            `,
+            succes: `
+                <div class="modal-simple">
+                    <h3>Connexion réussie !</h3>
+                    <p>Votre réduction de <strong>10 %</strong> a bien été activée sur votre compte Trano.</p>
+                    <button type="button" class="btn-corail" onclick="overlay.style.display='none'">Profiter de mon offre</button>
+                </div>
+            `,
+            modalites: `
+                <div class="modal-simple" style="text-align: left; max-height: 70vh; overflow-y: auto;">
+                    <button type="button" class="btn-retour" onclick="ouvrirModal('info1')">&larr; Retour</button>
+                    <h3>Modalités et conditions des offres Trano</h3>
+                    <p><small>Dernière mise à jour : Décembre 2026</small></p>
+                    <p>Les réductions promotionnelles Trano sont valables pour toute réservation de billet de train effectuée avant la fin du compte à rebours indiqué.</p>
+                    <p><strong>1. Conditions d'éligibilité :</strong> L'offre est réservée aux utilisateurs créant un compte valide sur la plateforme Trano.</p>
+                    <p><strong>2. Utilisation :</strong> La remise s'applique automatiquement lors du paiement et n'est pas cumulable avec d'autres promotions en cours.</p>
+                </div>
+            `,
+            conditions: `
+                <div class="modal-simple" style="text-align: left; max-height: 70vh; overflow-y: auto;">
+                    <button type="button" class="btn-retour" onclick="ouvrirModal('connecter')">&larr; Retour</button>
+                    <h3>Conditions d'utilisation</h3>
+                    <p><small>Dernière mise à jour : Décembre 2026</small></p>
+                    <p>En créant un compte sur Trano, vous acceptez de fournir des informations exactes et d'utiliser la plateforme conformément aux règles en vigueur.</p>
+                    <p><strong>1. Réservations :</strong> Trano facilite la réservation en ligne de vos trajets en train au Maroc.</p>
+                    <p><strong>2. Compte utilisateur :</strong> Vous êtes responsable de la confidentialité de vos identifiants de connexion.</p>
+                </div>
+            `,
+            confidentialite: `
+                <div class="modal-simple" style="text-align: left; max-height: 70vh; overflow-y: auto;">
+                    <button type="button" class="btn-retour" onclick="ouvrirModal('connecter')">&larr; Retour</button>
+                    <h3>Politique de confidentialité</h3>
+                    <p><small>Dernière mise à jour : Décembre 2026</small></p>
+                    <p>Vos données personnelles (adresse e-mail, historique de réservation) sont collectées uniquement pour gérer votre compte et activer vos réductions Trano.</p>
+                    <p><strong>Protection des données :</strong> Vos informations ne sont jamais revendues à des tiers et vous pouvez demander leur suppression à tout moment.</p>
+                </div>
+            `
+        };
+
+        function ouvrirModal(cle) {
+            modalContent.innerHTML = contenue[cle];
+            overlay.style.display = 'flex';
+        }
+
+        boutonsModal.forEach(btn => {
+            btn.onclick = () => ouvrirModal(btn.dataset.modal);
+        });
+
+        btnClose.onclick = () => overlay.style.display = 'none';
+        overlay.onclick = (e) => {
+            if (e.target === overlay) overlay.style.display = 'none';
+        };
+
+        const chronos = document.querySelectorAll('.chrono');
+        chronos.forEach(chrono => {
+            const spans = chrono.querySelectorAll('span');
+            setInterval(() => {
+                let j = parseInt(spans[0].textContent);
+                let h = parseInt(spans[1].textContent);
+                let m = parseInt(spans[2].textContent);
+                let s = parseInt(spans[3].textContent);
+
+                s--;
+                if (s < 0) { s = 59; m--; }
+                if (m < 0) { m = 59; h--; }
+                if (h < 0) { h = 23; j--; }
+
+                if (j >= 0) {
+                    spans[0].textContent = j;
+                    spans[1].textContent = h;
+                    spans[2].textContent = m;
+                    spans[3].textContent = s;
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>
